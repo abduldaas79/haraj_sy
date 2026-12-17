@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="حراج سوريا — موقع إعلانات مبوّبة تجريبي باللغة العربية: سيارات، عقارات، إلكترونيات، أثاث، وظائف وخدمات في جميع المحافظات السورية.">
+  <title>حراج سوريا | إعلانات مبوّبة</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#listings">تخطَّ إلى الإعلانات</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="#" aria-label="حراج سوريا — الصفحة الرئيسية">
+        <span class="logo-mark" aria-hidden="true">ح</span>
+        <span class="logo-text">حراج <strong>سوريا</strong></span>
+      </a>
+
+      <form class="header-search" id="search-form" role="search">
+        <label class="visually-hidden" for="search-input">ابحث عن إعلان</label>
+        <input id="search-input" type="search" placeholder="ابحث عن سيارة، شقة، هاتف…" autocomplete="off">
+        <button type="submit">بحث</button>
+      </form>
+
+      <button class="btn btn-primary" id="open-post" type="button">+ أضف إعلانك</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>بيع واشترِ في سوريا، ببساطة</h1>
+      <p>إعلانات مبوّبة في جميع المحافظات: سيارات، عقارات، إلكترونيات، أثاث، وظائف وخدمات. تصفّح، صفِّ حسب المحافظة، وأضف إعلانك مجاناً.</p>
+      <p class="demo-note">نسخة تجريبية للواجهة الأمامية — جميع الإعلانات المعروضة بيانات تجريبية.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <section aria-labelledby="categories-title">
+      <h2 id="categories-title" class="section-title">التصنيفات</h2>
+      <div class="categories" id="categories" role="group" aria-label="تصفية حسب التصنيف"></div>
+    </section>
+
+    <section class="filters" aria-label="عوامل التصفية والفرز">
+      <div class="filter-field">
+        <label for="gov-filter">المحافظة</label>
+        <select id="gov-filter">
+          <option value="">كل المحافظات</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="sort-select">الترتيب</label>
+        <select id="sort-select">
+          <option value="newest">الأحدث أولاً</option>
+          <option value="price-asc">السعر: من الأقل</option>
+          <option value="price-desc">السعر: من الأعلى</option>
+        </select>
+      </div>
+      <label class="fav-toggle">
+        <input type="checkbox" id="fav-only">
+        <span>المفضلة فقط</span>
+      </label>
+      <button class="btn btn-ghost" id="reset-filters" type="button">إعادة تعيين</button>
+    </section>
+
+    <section aria-labelledby="listings-title">
+      <div class="listings-head">
+        <h2 id="listings-title" class="section-title">أحدث الإعلانات</h2>
+        <p class="results-count" id="results-count" aria-live="polite"></p>
+      </div>
+      <div class="grid" id="listings"></div>
+      <p class="empty" id="empty-state" hidden>لا توجد إعلانات مطابقة. جرّب تغيير كلمة البحث أو عوامل التصفية.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>حراج سوريا</strong> — واجهة تجريبية (Front-End Demo) ببيانات نموذجية، دون خادم أو حسابات مستخدمين أو عمليات دفع. الإعلانات التي تضيفها تُحفظ في متصفحك فقط.</p>
+      <p class="footer-small">تنبيه: قابل البائع في مكان عام، وعاين السلعة قبل الدفع، ولا تحوّل المال مسبقاً لأشخاص لا تعرفهم.</p>
+    </div>
+  </footer>
+
+  <!-- نافذة تفاصيل الإعلان -->
+  <div class="modal-backdrop" id="detail-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <button class="modal-close" id="detail-close" type="button" aria-label="إغلاق التفاصيل">×</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة إعلان -->
+  <div class="modal-backdrop" id="post-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="post-title">
+      <button class="modal-close" id="post-close" type="button" aria-label="إغلاق نموذج الإعلان">×</button>
+      <h2 id="post-title">أضف إعلانك</h2>
+      <form id="post-form" novalidate>
+        <div class="form-field">
+          <label for="post-title-input">عنوان الإعلان *</label>
+          <input id="post-title-input" name="title" type="text" maxlength="90" required placeholder="مثال: هيونداي أفانتي 2012 للبيع">
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="post-category">التصنيف *</label>
+            <select id="post-category" name="category" required></select>
+          </div>
+          <div class="form-field">
+            <label for="post-gov">المحافظة *</label>
+            <select id="post-gov" name="governorate" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="post-price">السعر *</label>
+            <input id="post-price" name="price" type="number" min="0" step="any" required placeholder="مثال: 8500">
+          </div>
+          <div class="form-field">
+            <label for="post-currency">العملة</label>
+            <select id="post-currency" name="currency">
+              <option value="$">دولار ($)</option>
+              <option value="ل.س">ليرة سورية (ل.س)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="post-desc">الوصف</label>
+          <textarea id="post-desc" name="description" rows="4" maxlength="600" placeholder="اكتب تفاصيل السلعة وحالتها…"></textarea>
+        </div>
+        <p class="form-error" id="post-error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">نشر الإعلان</button>
+        <p class="form-hint">يُحفظ الإعلان في متصفحك (localStorage) في هذه النسخة التجريبية فقط.</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
