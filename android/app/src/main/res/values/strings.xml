@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">حراج سوريا</string>
+    <string name="title_activity_main">حراج سوريا</string>
+    <string name="package_name">io.github.abduldaas79.harajsy</string>
+    <string name="custom_url_scheme">io.github.abduldaas79.harajsy</string>
+</resources>

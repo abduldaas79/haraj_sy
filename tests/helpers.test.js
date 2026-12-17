@@ -2,7 +2,7 @@
 /* اختبارات الدوال النقية — التشغيل: npm test  (أو node --test tests/) */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const H = require("../helpers.js");
+const H = require("../www/helpers.js");
 
 test("normalizeArabic: hamza variants, ة/ه, ي/ى, diacritics, tatweel, digits", () => {
   assert.equal(H.normalizeArabic("آيفون"), "ايفون");

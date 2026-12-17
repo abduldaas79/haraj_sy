@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.abduldaas79.harajsy",
+  "appName": "حراج سوريا",
+  "webDir": "www",
+  "backgroundColor": "#0e7a3d",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

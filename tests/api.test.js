@@ -2,7 +2,7 @@
 /* اختبارات عميل Supabase مع fetch وهمي — لا شبكة حقيقية */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const Api = require("../api.js");
+const Api = require("../www/api.js");
 
 const CONFIG = { supabaseUrl: "https://example.supabase.co", supabaseAnonKey: "anon-key" };
 

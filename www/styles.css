@@ -36,6 +36,9 @@ body {
 .site-header {
   position: sticky; top: 0; z-index: 40;
   background: #fff; border-bottom: 1px solid var(--line);
+  /* Android 16 edge-to-edge: keep header clear of the status bar / notch */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
 .header-inner {
   display: flex; align-items: center; gap: 1rem; padding-block: .7rem; flex-wrap: wrap;
@@ -148,13 +151,14 @@ select:focus, input:focus, textarea:focus { outline: 2px solid var(--green); out
 .empty { text-align: center; color: var(--muted); padding: 2.5rem 1rem; }
 
 /* التذييل */
-.site-footer { background: #fff; border-top: 1px solid var(--line); padding: 1.6rem 0 2rem; color: var(--muted); }
+.site-footer { background: #fff; border-top: 1px solid var(--line); padding: 1.6rem 0 calc(2rem + env(safe-area-inset-bottom, 0px)); color: var(--muted); }
 .footer-small { font-size: .9rem; }
 
 /* النوافذ المنبثقة */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 50; background: rgba(15, 25, 19, .55);
-  display: grid; place-items: center; padding: 1rem; overflow-y: auto;
+  display: grid; place-items: center; overflow-y: auto;
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px));
 }
 .modal-backdrop[hidden] { display: none; }
 .modal {
@@ -182,7 +186,7 @@ select:focus, input:focus, textarea:focus { outline: 2px solid var(--green); out
 .form-hint { color: var(--muted); font-size: .88rem; text-align: center; }
 
 .toast {
-  position: fixed; bottom: 1.2rem; inset-inline-start: 50%; transform: translateX(50%);
+  position: fixed; bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); inset-inline-start: 50%; transform: translateX(50%);
   background: var(--ink); color: #fff; padding: .7rem 1.3rem; border-radius: 999px; z-index: 70;
   box-shadow: var(--shadow); font-weight: 600;
 }

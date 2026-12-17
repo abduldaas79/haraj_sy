@@ -7,14 +7,19 @@ fallback for users in Syria.
 ## Architecture
 
 ```
-index.html / styles.css   Arabic RTL UI (no build step)
-config.js                 Supabase URL + anon key placeholders, SYP/USD sort rate
-helpers.js                Pure, tested helpers (Arabic search normalization,
+www/                      Single source for website + Android app (no build step)
+www/index.html, styles.css  Arabic RTL UI, Android 16 safe-area insets
+www/config.js             Supabase URL + anon key placeholders, SYP/USD sort rate
+www/helpers.js            Pure, tested helpers (Arabic search normalization,
                           currency-aware price sort, Arabic plurals, storage validation)
-api.js                    Dependency-free fetch client for Supabase
-app.js                    UI logic; demo mode when config is empty,
+www/api.js                Dependency-free fetch client for Supabase
+www/app.js                UI logic; demo mode when config is empty,
                           backend mode when Supabase is configured
-terms.html / privacy.html Arabic legal drafts (placeholders to fill)
+www/terms.html, privacy.html  Arabic legal drafts (placeholders to fill)
+capacitor.config.json     Capacitor 8 config (appId placeholder, webDir www)
+android/                  Generated Android project, target/compile SDK 36, minSdk 24
+assets/                   Source icon (512/1024) + splash
+.github/workflows/        Android CI (debug APK + unsigned release AAB)
 supabase/migrations/      Postgres schema + Row Level Security + storage policies
 supabase/functions/       delete-account Edge Function (Play requirement)
 tests/                    node:test suites for helpers + api client
@@ -29,14 +34,14 @@ each user; moderation happens via the Supabase dashboard / service role.
 Images live in the public-read `listing-images` bucket, writable only inside
 each user's own folder (`<user_id>/<listing_id>/...`).
 
-The anon key in `config.js` is safe to publish — RLS is the security boundary.
+The anon key in `www/config.js` is safe to publish — RLS is the security boundary.
 The `service_role` key must never enter the repo or the client.
 
 ## Phase 1 — backend foundation ✅ (this branch: `mvp/backend-foundation`)
 
 - Fixed the code-review bugs:
   - price sorting normalizes $ vs ل.س with a labelled approximate rate
-    (`sypPerUsd` in `config.js`, sorting only — displayed prices unchanged)
+    (`sypPerUsd` in `www/config.js`, sorting only — displayed prices unchanged)
   - Arabic search normalization (إ/أ/آ→ا, ة→ه, ي/ى, diacritics, tatweel,
     Arabic-Indic digits) and search covers category + governorate names
   - keyboard: card title is a real button, favourite heart is a separate
@@ -67,7 +72,7 @@ This phase is foundation only — the app is not publishable yet.
 1. Mahmoud creates the Supabase project (see blockers) and applies
    `0001_init.sql`; deploy the Edge Function:
    `supabase functions deploy delete-account`
-2. Fill `config.js` with the project URL + anon key; remove sample-data
+2. Fill `www/config.js` with the project URL + anon key; remove sample-data
    assumptions; seed a few real listings; test end-to-end from inside Syria
    (reachability of `*.supabase.co`) with real testers.
 3. Moderation routine: review `reports` in the dashboard, remove listings /
@@ -78,15 +83,54 @@ This phase is foundation only — the app is not publishable yet.
 5. Fill legal placeholders (operator name, contact email, effective date)
    and get the drafts reviewed.
 
-## Phase 3 — Android app (Capacitor)
+## Phase 3 — Android app (Capacitor) — 2a scaffold done ✅, signing/device pending
 
-- Wrap the same web UI with **Capacitor 8** (targets Android 16 / API 36,
-  required for new Play apps since 31 Aug 2026; needs Node 22+, JDK 21,
-  Android Studio or CI). Handle edge-to-edge insets, app icon/splash,
-  package id (decide with final brand name), signed `.aab` via Play App
-  Signing. Keep the upload keystore out of git (see `.gitignore`).
-- Test on a real Android device, incl. RTL layout, photo upload, auth,
-  account deletion, report/block flows (Play reviewers test these).
+Done in phase 2a (same branch `mvp/backend-foundation`):
+
+- Web assets moved to `www/` as the single source for site + app (no
+  duplicated copies). **GitHub Pages implication:** Pages serving the repo
+  root will no longer find `index.html`; publish `www/` (folder/branch
+  setting or custom domain hosting — a domain is needed for the Play
+  privacy-policy URL anyway).
+- Capacitor 8.7.1 (`@capacitor/core`, `@capacitor/android`, CLI devDep),
+  `capacitor.config.json`: appName "حراج سوريا", webDir `www`, green
+  background. **`appId` `io.github.abduldaas79.harajsy` is a PLACEHOLDER —
+  it is permanent after the first Play upload, so finalize brand + appId
+  before uploading anything.**
+- Generated `android/` project: target/compile SDK **36** (Android 16),
+  minSdk 24, label "حراج سوريا", `supportsRtl`, only `INTERNET`
+  permission (photo picking via web file input needs no storage
+  permission). Edge-to-edge safe-area CSS added (`viewport-fit=cover`,
+  `env(safe-area-inset-*)` on header/footer/toast/modals).
+- Icon (green rounded square, white ح) + splash generated from the existing
+  logo: adaptive icon foreground/background, legacy + round mipmaps,
+  splash drawables, source art in `assets/`.
+- CI `.github/workflows/android.yml`: on push to `mvp/**` + manual dispatch;
+  Node 22 + JDK 21, `npm ci`, `npm test`, `cap sync`, Gradle
+  `assembleDebug bundleRelease`, uploads debug APK + **unsigned** release
+  AAB as artifacts (14-day retention). **These artifacts are for testing
+  only, not Play upload.** Optional signing step runs only if GitHub
+  secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` exist; the workflow succeeds
+  without them. CI is the first real Android compile — it has not run
+  until the push that adds it.
+- Versions: `versionCode` 1 (must increase on every Play upload, never
+  decrease), `versionName` `0.3.0` (semver-ish, user-facing).
+
+Still pending in this phase:
+
+- **Signing keystore custody (Mahmoud):** no keystore has been generated.
+  Mahmoud must create the upload keystore himself, back it up securely
+  outside git (password manager + offline copy), and only then provide it
+  to CI via secrets. Losing the upload key makes updates painful/impossible
+  without Google intervention; Play App Signing holds the final app
+  signing key, but the upload key is still yours to protect.
+- Final brand name + final `appId` (see blockers), then regenerate/rename
+  package before first upload.
+- Test on a real Android device (RTL, photo upload, auth, deletion,
+  report/block — Play reviewers test these), incl. Android 16 edge-to-edge.
+- Local build needs Node 22+, JDK 21, Android Studio; abudpc currently has
+  Node 18 and no Java/SDK, so CI is the build path for now.
 
 ## Phase 4 — Google Play release
 
@@ -107,7 +151,7 @@ This phase is foundation only — the app is not publishable yet.
 ## Blockers — need Mahmoud
 
 1. **Supabase project:** create it (free tier is fine to start), apply the
-   migration, and provide the project URL + anon key for `config.js`.
+   migration, and provide the project URL + anon key for `www/config.js`.
    (Never share the `service_role` key or database password in chat/repo.)
 2. **Play developer account:** do you already have one? Personal or
    organization, and in which country? (Determines the 12-tester rule and
