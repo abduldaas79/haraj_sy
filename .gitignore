@@ -1,0 +1,19 @@
+# أسرار وبيئة محلية — لا تُرفع أبداً
+.env
+.env.*
+*.keystore
+*.jks
+key.properties
+
+# Node / أدوات
+node_modules/
+.DS_Store
+
+# Android (مرحلة Capacitor لاحقاً)
+android/local.properties
+android/app/build/
+android/build/
+.gradle/
+
+# Supabase محلي
+supabase/.temp/
