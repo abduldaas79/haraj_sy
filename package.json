@@ -1,0 +1,1 @@
+{"description":"حراج سوريا — إعلانات مبوّبة بالعربية (واجهة ثابتة + Supabase)","name":"haraj-sy","private":true,"scripts":{"test":"node --test tests/helpers.test.js tests/api.test.js"},"version":"0.2.0"}
