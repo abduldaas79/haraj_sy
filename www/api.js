@@ -123,11 +123,14 @@
 
     async function request(path, { method = "GET", body, auth = true, headers = {} } = {}) {
       const session = auth ? getSession() : null;
+      /* مفاتيح sb_publishable_ ليست JWT: تُرسل في apikey فقط، وAuthorization
+         لجلسة المستخدم فقط. المفتاح القديم anon (JWT يبدأ بـ eyJ) يُرسل في كليهما. */
+      const bearer = session ? session.access_token : (anonKey.startsWith("eyJ") ? anonKey : null);
       const res = await fetchImpl(`${base}${path}`, {
         method,
         headers: {
           apikey: anonKey,
-          Authorization: `Bearer ${session ? session.access_token : anonKey}`,
+          ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
           ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
           ...headers
         },

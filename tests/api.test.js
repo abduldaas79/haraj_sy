@@ -117,3 +117,24 @@ test("backend actions require a signed-in user", async () => {
   await assert.rejects(() => client.createListing({ title: "x" }), /تسجيل الدخول/);
   await assert.rejects(() => client.deleteAccount(), /تسجيل الدخول/);
 });
+
+test("publishable key is sent as apikey only, never as Bearer", async () => {
+  const calls = [];
+  const client = Api.createClient(
+    { supabaseUrl: "https://example.supabase.co", supabaseAnonKey: "sb_publishable_test123" },
+    { storage: memoryStorage(), fetch: fakeFetch([{ status: 200, body: [] }], calls) }
+  );
+  await client.listListings();
+  assert.equal(calls[0].options.headers.apikey, "sb_publishable_test123");
+  assert.equal(calls[0].options.headers.Authorization, undefined);
+});
+
+test("legacy anon JWT is still sent as Bearer when signed out", async () => {
+  const calls = [];
+  const client = Api.createClient(
+    { supabaseUrl: "https://example.supabase.co", supabaseAnonKey: "eyJlegacy.anon.jwt" },
+    { storage: memoryStorage(), fetch: fakeFetch([{ status: 200, body: [] }], calls) }
+  );
+  await client.listListings();
+  assert.equal(calls[0].options.headers.Authorization, "Bearer eyJlegacy.anon.jwt");
+});

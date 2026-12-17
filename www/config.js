@@ -3,10 +3,11 @@
  *
  * 1) أنشئ مشروعاً على https://supabase.com
  * 2) طبّق supabase/migrations/0001_init.sql من SQL Editor
- * 3) انسخ Project URL و anon/public key من Project Settings → API
- * 4) الصقهما هنا. مفتاح anon آمن للنشر في الواجهة لأن الحماية تتم
+ * 3) انسخ Project URL والمفتاح العام (publishable key الذي يبدأ بـ sb_publishable_،
+ *    أو anon key القديم) من Project Settings → API Keys
+ * 4) الصقهما هنا. المفتاح العام آمن للنشر في الواجهة لأن الحماية تتم
  *    عبر Row Level Security في قاعدة البيانات.
- *    ⚠️ لا تضع مفتاح service_role هنا أبداً.
+ *    ⚠️ لا تضع مفتاح secret/service_role هنا أبداً.
  *
  * ما دامت القيم فارغة يعمل الموقع في «الوضع التجريبي» ببيانات نموذجية
  * محفوظة في المتصفح فقط.
